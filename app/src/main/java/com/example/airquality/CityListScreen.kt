@@ -23,11 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 @Composable
 fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val readings = remember { mutableStateMapOf<String, Int>() }
     val failed = remember { mutableStateMapOf<String, Boolean>() }
+    var query by rememberSaveable { mutableStateOf("") } // NEW
 
     Column(
         modifier = modifier
@@ -39,6 +45,15 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField( // NEW
+            value = query, // NEW
+            onValueChange = { query = it }, // NEW
+            modifier = Modifier.fillMaxWidth(), // NEW
+            label = { Text("Search cities") }, // NEW
+            singleLine = true // NEW
+        ) // NEW
+        Spacer(modifier = Modifier.height(12.dp)) // NEW
 
         LazyColumn(
             modifier = Modifier.weight(1f),
