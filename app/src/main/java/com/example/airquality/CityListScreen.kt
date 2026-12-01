@@ -33,7 +33,8 @@ import androidx.compose.runtime.setValue
 fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val readings = remember { mutableStateMapOf<String, Int>() }
     val failed = remember { mutableStateMapOf<String, Boolean>() }
-    var query by rememberSaveable { mutableStateOf("") } // NEW
+    var query by rememberSaveable { mutableStateOf("") }
+    val filtered = cities.filter { it.name.contains(query.trim(), ignoreCase = true) }
 
     Column(
         modifier = modifier
@@ -41,26 +42,25 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .padding(16.dp)
     ) {
         Text(
-            text = "UK cities (${cities.size})",
+            text = "UK cities (${filtered.size})",
             style = MaterialTheme.typography.headlineMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
 
-        OutlinedTextField( // NEW
-            value = query, // NEW
-            onValueChange = { query = it }, // NEW
-            modifier = Modifier.fillMaxWidth(), // NEW
-            label = { Text("Search cities") }, // NEW
-            singleLine = true // NEW
-        ) // NEW
-        Spacer(modifier = Modifier.height(12.dp)) // NEW
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Search cities") },
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(12.dp))
 
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(cities, key = { it.name }) { city ->
-                // Runs only when this row scrolls into view
+            items(filtered, key = { it.name }) { city ->
                 LaunchedEffect(city.name) {
                     if (readings[city.name] == null) {
                         try {
