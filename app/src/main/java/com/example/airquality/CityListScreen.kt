@@ -16,52 +16,54 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.CancellationException
 
 @Composable
 fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    var readings by remember { mutableStateOf<Map<String, Int?>>(emptyMap()) }
-    var loading by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        readings = cities
-            .map { city ->
-                async {
-                    city.name to try {
-                        AirQualityApi.fetchUsAqi(city.latitude, city.longitude)
-                    } catch (e: Exception) {
-                        null
-                    }
-                }
-            }
-            .awaitAll()
-            .toMap()
-        loading = false
-    }
+    val readings = remember { mutableStateMapOf<String, Int>() }
+    val failed = remember { mutableStateMapOf<String, Boolean>() }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Text("Cities", style = MaterialTheme.typography.headlineMedium)
+        Text(
+            text = "UK cities (${cities.size})",
+            style = MaterialTheme.typography.headlineMedium
+        )
         Spacer(modifier = Modifier.height(16.dp))
 
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(cities) { city ->
-                CityRow(name = city.name, aqi = readings[city.name], loading = loading)
+            items(cities, key = { it.name }) { city ->
+                // Runs only when this row scrolls into view
+                LaunchedEffect(city.name) {
+                    if (readings[city.name] == null) {
+                        try {
+                            readings[city.name] =
+                                AirQualityApi.fetchUsAqi(city.latitude, city.longitude)
+                            failed.remove(city.name)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            failed[city.name] = true
+                        }
+                    }
+                }
+                CityRow(
+                    city = city,
+                    aqi = readings[city.name],
+                    failed = failed[city.name] == true
+                )
             }
         }
 
@@ -73,7 +75,7 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CityRow(name: String, aqi: Int?, loading: Boolean) {
+private fun CityRow(city: City, aqi: Int?, failed: Boolean) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -82,7 +84,10 @@ private fun CityRow(name: String, aqi: Int?, loading: Boolean) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(name, style = MaterialTheme.typography.titleMedium)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(city.name, style = MaterialTheme.typography.titleMedium)
+                Text(city.country, style = MaterialTheme.typography.bodySmall)
+            }
             if (aqi != null) {
                 val status = statusForAqi(aqi)
                 Text(
@@ -91,7 +96,7 @@ private fun CityRow(name: String, aqi: Int?, loading: Boolean) {
                     fontWeight = FontWeight.Bold
                 )
             } else {
-                Text(if (loading) "Loading..." else "Unavailable")
+                Text(if (failed) "Unavailable" else "Loading...")
             }
         }
     }
