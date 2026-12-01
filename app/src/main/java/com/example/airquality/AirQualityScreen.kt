@@ -27,22 +27,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.airquality.AirQualityApi
-import com.example.airquality.statusForAqi
 import com.example.airquality.ui.theme.AirQualityTheme
 import kotlinx.coroutines.launch
 
-private const val LATITUDE = 57.149651
-private const val LONGITUDE = -2.099075
 
 @Composable
 fun AirQualityScreen(
     modifier: Modifier = Modifier,
+    city: City = defaultCity,
     onViewCities: () -> Unit = {}
 ) {
-    var aqi by rememberSaveable { mutableStateOf<Int?>(null) }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var aqi by rememberSaveable(city.name) { mutableStateOf<Int?>(null) }
+    var loading by remember(city.name) { mutableStateOf(false) }
+    var error by remember(city.name) { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     fun refresh() {
@@ -50,7 +47,7 @@ fun AirQualityScreen(
             loading = true
             error = null
             try {
-                aqi = AirQualityApi.fetchUsAqi(LATITUDE, LONGITUDE)
+                aqi = AirQualityApi.fetchUsAqi(city.latitude, city.longitude)
             } catch (e: Exception) {
                 Log.e("AirQuality", "Fetch failed", e)
                 error = "Couldn't load air quality. Check your connection and try again."
@@ -60,7 +57,7 @@ fun AirQualityScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(city.name) {
         if (aqi == null) refresh()
     }
 
@@ -72,8 +69,13 @@ fun AirQualityScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Air Quality Index",
-            style = MaterialTheme.typography.titleMedium
+            text = city.name,
+            style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = city.country,
+            style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -112,7 +114,7 @@ fun AirQualityScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedButton(onClick = onViewCities) {
-            Text("Compare cities")
+            Text("Cities")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
