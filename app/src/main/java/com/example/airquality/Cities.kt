@@ -92,3 +92,5 @@ val cities = listOf(
     City("Lisburn", "Northern Ireland", 54.5162, -6.0580),
     City("Newry", "Northern Ireland", 54.1751, -6.3402)
 ).sortedBy { it.name }
+
+val defaultCity: City = cities.first { it.name == "London" }
