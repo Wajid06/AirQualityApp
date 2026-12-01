@@ -67,12 +67,6 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        Text(
-            text = "UK cities (${filtered.size})",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
