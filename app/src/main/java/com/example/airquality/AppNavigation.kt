@@ -1,21 +1,19 @@
 package com.example.airquality
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
-
-    var selectedCityName by rememberSaveable { mutableStateOf(defaultCity.name) }
-    val selectedCity = cities.firstOrNull { it.name == selectedCityName } ?: defaultCity
+    val homeViewModel: HomeViewModel = viewModel()
+    val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -24,7 +22,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     ) {
         composable("home") {
             AirQualityScreen(
-                city = selectedCity,
+                uiState = homeState,
+                onRefresh = homeViewModel::refresh,
                 onViewCities = { navController.navigate("cities") }
             )
         }
@@ -32,7 +31,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             CityListScreen(
                 onBack = { navController.popBackStack() },
                 onCitySelected = { city ->
-                    selectedCityName = city.name
+                    homeViewModel.selectCity(city)
                     navController.popBackStack()
                 }
             )
