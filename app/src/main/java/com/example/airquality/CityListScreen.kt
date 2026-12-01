@@ -30,9 +30,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.clickable
 
 @Composable
-fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier, onCitySelected: (City) -> Unit = {}) {
     val readings = remember { mutableStateMapOf<String, Int>() }
     val failed = remember { mutableStateMapOf<String, Boolean>() }
     var query by rememberSaveable { mutableStateOf("") }
@@ -98,7 +99,8 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 CityRow(
                     city = city,
                     aqi = readings[city.name],
-                    failed = failed[city.name] == true
+                    failed = failed[city.name] == true,
+                    onClick = { onCitySelected(city) }
                 )
             }
         }
@@ -111,8 +113,8 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CityRow(city: City, aqi: Int?, failed: Boolean) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
