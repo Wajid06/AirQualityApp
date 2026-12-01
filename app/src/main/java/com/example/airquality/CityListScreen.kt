@@ -36,9 +36,12 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val readings = remember { mutableStateMapOf<String, Int>() }
     val failed = remember { mutableStateMapOf<String, Boolean>() }
     var query by rememberSaveable { mutableStateOf("") }
-    val filtered = cities.filter { it.name.contains(query.trim(), ignoreCase = true) }
     var selectedCountry by rememberSaveable { mutableStateOf<String?>(null) }
     val countries = remember { cities.map { it.country }.distinct() }
+    val filtered = cities.filter { city ->
+        (selectedCountry == null || city.country == selectedCountry) &&
+                city.name.contains(query.trim(), ignoreCase = true)
+    }
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             FilterChip(
