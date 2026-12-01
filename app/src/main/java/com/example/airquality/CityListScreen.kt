@@ -65,7 +65,8 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 40.dp, bottom = 16.dp)
+
     ) {
         OutlinedTextField(
             value = query,
