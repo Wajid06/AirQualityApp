@@ -12,8 +12,12 @@ import androidx.navigation.compose.rememberNavController
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+
     val homeViewModel: HomeViewModel = viewModel()
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
+
+    val cityListViewModel: CityListViewModel = viewModel()
+    val cityListState by cityListViewModel.uiState.collectAsStateWithLifecycle()
 
     NavHost(
         navController = navController,
@@ -29,11 +33,15 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         }
         composable("cities") {
             CityListScreen(
-                onBack = { navController.popBackStack() },
-                onCitySelected = { city ->
+                uiState = cityListState,
+                onQueryChange = cityListViewModel::onQueryChange,
+                onCountrySelected = cityListViewModel::onCountrySelected,
+                onCityVisible = cityListViewModel::loadReading,
+                onCityClick = { city ->
                     homeViewModel.selectCity(city)
                     navController.popBackStack()
-                }
+                },
+                onBack = { navController.popBackStack() }
             )
         }
     }
