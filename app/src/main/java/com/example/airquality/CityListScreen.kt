@@ -28,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.material3.FilterChip
 
 @Composable
 fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -35,6 +37,27 @@ fun CityListScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val failed = remember { mutableStateMapOf<String, Boolean>() }
     var query by rememberSaveable { mutableStateOf("") }
     val filtered = cities.filter { it.name.contains(query.trim(), ignoreCase = true) }
+    var selectedCountry by rememberSaveable { mutableStateOf<String?>(null) }
+    val countries = remember { cities.map { it.country }.distinct() }
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            FilterChip(
+                selected = selectedCountry == null,
+                onClick = { selectedCountry = null },
+                label = { Text("All") }
+            )
+        }
+        items(countries) { country ->
+            FilterChip(
+                selected = selectedCountry == country,
+                onClick = {
+                    selectedCountry = if (selectedCountry == country) null else country
+                },
+                label = { Text(country) }
+            )
+        }
+    }
+    Spacer(modifier = Modifier.height(12.dp))
 
     Column(
         modifier = modifier
