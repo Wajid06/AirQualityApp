@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ fun AirQualityScreen(
     uiState: HomeUiState,
     onRefresh: () -> Unit,
     onViewCities: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -36,12 +38,18 @@ fun AirQualityScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = uiState.city.name,
+            text = if (uiState.useGps) "Your location" else uiState.city.name,
             style = MaterialTheme.typography.headlineLarge,
             textAlign = TextAlign.Center
         )
         Text(
-            text = uiState.city.country,
+            text = if (uiState.useGps) {
+                uiState.coordinates
+                    ?.let { "%.2f, %.2f".format(it.first, it.second) }
+                    ?: "Finding your location..."
+            } else {
+                uiState.city.country
+            },
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -93,10 +101,13 @@ fun AirQualityScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedButton(onClick = onViewCities) {
-            Text("Cities")
+            Text("Compare cities")
+        }
+        TextButton(onClick = onOpenSettings) {
+            Text("Settings")
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "Data: Open-Meteo / CAMS",
             style = MaterialTheme.typography.bodySmall
@@ -111,7 +122,8 @@ fun AirQualityScreenPreview() {
         AirQualityScreen(
             uiState = HomeUiState(aqi = 42),
             onRefresh = {},
-            onViewCities = {}
+            onViewCities = {},
+            onOpenSettings = {}
         )
     }
 }

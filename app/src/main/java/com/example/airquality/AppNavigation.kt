@@ -19,6 +19,9 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     val cityListViewModel: CityListViewModel = viewModel()
     val cityListState by cityListViewModel.uiState.collectAsStateWithLifecycle()
 
+    val settingsViewModel: SettingsViewModel = viewModel()
+    val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+
     NavHost(
         navController = navController,
         startDestination = "home",
@@ -28,7 +31,8 @@ fun AppNavigation(modifier: Modifier = Modifier) {
             AirQualityScreen(
                 uiState = homeState,
                 onRefresh = homeViewModel::refresh,
-                onViewCities = { navController.navigate("cities") }
+                onViewCities = { navController.navigate("cities") },
+                onOpenSettings = { navController.navigate("settings") }
             )
         }
         composable("cities") {
@@ -42,6 +46,14 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     navController.popBackStack()
                 },
                 onRetry = cityListViewModel::retry,
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                uiState = settingsState,
+                onGpsToggled = settingsViewModel::setUseGps,
+                onPermissionResult = settingsViewModel::onPermissionResult,
                 onBack = { navController.popBackStack() }
             )
         }
