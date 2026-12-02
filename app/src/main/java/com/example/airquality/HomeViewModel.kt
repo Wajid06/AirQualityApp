@@ -44,7 +44,7 @@ class HomeViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "Couldn't load air quality. Check your connection and try again."
+                        errorMessage = e.toUserMessage()
                     )
                 }
             }

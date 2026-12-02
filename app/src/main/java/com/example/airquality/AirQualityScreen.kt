@@ -82,12 +82,18 @@ fun AirQualityScreen(
 
         Spacer(modifier = Modifier.height(32.dp))
         Button(onClick = onRefresh, enabled = !uiState.isLoading) {
-            Text(if (uiState.isLoading) "Loading..." else "Refresh")
+            Text(
+                when {
+                    uiState.isLoading -> "Loading..."
+                    uiState.errorMessage != null -> "Try again"
+                    else -> "Refresh"
+                }
+            )
         }
 
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedButton(onClick = onViewCities) {
-            Text("Compare cities")
+            Text("Cities")
         }
 
         Spacer(modifier = Modifier.height(24.dp))
