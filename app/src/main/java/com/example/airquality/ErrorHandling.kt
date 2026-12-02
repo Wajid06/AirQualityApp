@@ -14,6 +14,10 @@ fun Throwable.toUserMessage(): String = when (this) {
         "The request timed out. Please try again."
     is NoDataException ->
         "No air quality data is available for this location right now."
+    is LocationPermissionException ->
+        "Location permission is needed. Allow it in Settings, or switch off \"Use my location\"."
+    is LocationUnavailableException ->
+        "Couldn't find your location. Check that location is turned on and try again."
     else ->
         "Something went wrong loading air quality. Please try again."
 }
