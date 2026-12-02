@@ -1,5 +1,6 @@
 package com.example.airquality
 
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ fun CityListScreen(
     onCountrySelected: (String?) -> Unit,
     onCityVisible: (City) -> Unit,
     onCityClick: (City) -> Unit,
+    onRetry: (City) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -72,33 +74,51 @@ fun CityListScreen(
                 )
             }
         }
+        if (uiState.failed.isNotEmpty()) {
+            Text(
+                text = "Some cities couldn't be loaded. Check your connection and tap Retry.",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         Spacer(modifier = Modifier.height(12.dp))
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(uiState.filteredCities, key = { it.name }) { city ->
-                // Runs only when this row scrolls into view
-                LaunchedEffect(city.name) { onCityVisible(city) }
-                CityRow(
-                    city = city,
-                    aqi = uiState.readings[city.name],
-                    failed = city.name in uiState.failed,
-                    onClick = { onCityClick(city) }
-                )
+        if (uiState.filteredCities.isEmpty()) {
+            Text(
+                text = "No cities match your search.",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+
+                    items(uiState.filteredCities, key = { it.name }) { city ->
+                        LaunchedEffect(city.name) { onCityVisible(city) }
+                        CityRow(
+                            city = city,
+                            aqi = uiState.readings[city.name],
+                            failed = city.name in uiState.failed,
+                            onClick = { onCityClick(city) },
+                            onRetry = { onRetry(city) }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(onClick = onBack) {
+                    Text("Back")
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = onBack) {
-            Text("Back")
-        }
     }
-}
 
 @Composable
-private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit) {
+private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit,    onRetry: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             modifier = Modifier
@@ -118,10 +138,11 @@ private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit)
                     color = status.color,
                     fontWeight = FontWeight.Bold
                 )
-            } else {
-                Text(if (failed) "Unavailable" else "Loading...")
+                } else if (failed) {
+                TextButton(onClick = onRetry) { Text("Retry") }
+                } else {
+                    Text("Loading...")
             }
-        }
     }
 }
 
@@ -137,5 +158,6 @@ fun CityListScreenPreview() {
             onCityClick = {},
             onBack = {}
         )
+        }
     }
 }

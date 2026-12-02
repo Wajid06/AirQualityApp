@@ -15,7 +15,6 @@ class CityListViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(CityListUiState())
     val uiState: StateFlow<CityListUiState> = _uiState.asStateFlow()
 
-    // Cities with a request currently in flight, to avoid duplicate requests
     private val inFlight = mutableSetOf<String>()
 
     fun onQueryChange(query: String) {
@@ -50,4 +49,9 @@ class CityListViewModel : ViewModel() {
             }
         }
     }
+
+    fun retry(city: City) {_uiState.update { it.copy(failed = it.failed - city.name) }
+        loadReading(city)
+    }
+
 }

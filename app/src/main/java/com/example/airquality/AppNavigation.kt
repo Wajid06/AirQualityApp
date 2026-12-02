@@ -41,6 +41,7 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                     homeViewModel.selectCity(city)
                     navController.popBackStack()
                 },
+                onRetry = cityListViewModel::retry,
                 onBack = { navController.popBackStack() }
             )
         }
