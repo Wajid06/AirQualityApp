@@ -4,27 +4,30 @@ Developer: Wajid Kashif (2327503)
 
 App Title: AirAroundYou
 
-AirAroundYou is a mobile app that help people with breathing problems and people who are conscious about the effects of climate change. The purpose of the app is to  
+AirAroundYou is a mobile app that helps people with breathing problems and people who are conscious about the effects of climate change. The purpose of the app is to  
 display the air quality of your location or a city that the user can click and display themselves.
 
 Core Functionalities:
 
 MUST HAVES:
 
-- [x] Basic Ui
-- [x] Basic Interactivity
-- [x] State Management
+- [x] Basic Ui - The app has a basic home, city and settings page that displays the air quality data, a list of the cities and settings which allows the user to turn on location settings
+- [x] Basic Interactivity - The user has access to basic interactivity through buttons to navigate to city and settings page and back to the home page as well as a refresh button
+- [x] State Management - When a user selects a city, both the city and the air quality reading both stay on the screen and don't change when the screen is rotated
 
 SHOULD HAVES:
 
-- [x] Lists in Ui
-- [x] Architecture Components
-- [x] Multi-Screen Navigation
-- [x] Internet Data
-- [x] Error Handling
+- [x] Lists in Ui - A list is used in the cities page to display a list of all the cities in the UK a long with the air quality index of that city
+- [x] Architecture Components - a Viewmodel holds the chosen city and air quality data so the city and air quality data doesn't reset on screen rotation 
+- [x] Multi-Screen Navigation - The app has 3 screens to navigate to. The home displays the selected city and air quality index the settings currently only displays turning on location setting and city screen displays every city in the UK along with the air quality index of that city as well as a search bar and filters.
+- [x] Internet Data - Air quality data is fetched from open-meteo which is used to display the air quality index of the users chosen city or current location
+- [x] Error Handling - The app shows an error message if there is no internet connection, or there is no location permission. 
 
 COULD HAVES:
 
 - [ ] Room Database for Data Persistence
 - [ ] Implement background synchronization using WorkManager for syncing data between Room and the internet
-- [x] Other features because of your independent research and learning
+- [x] Other features because of your independent research and learning - The app asks for the users location permission which then allows the app to display the users air quality index of their current location 
+
+
+
