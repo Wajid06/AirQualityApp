@@ -27,7 +27,13 @@ COULD HAVES:
 
 - [ ] Room Database for Data Persistence
 - [ ] Implement background synchronization using WorkManager for syncing data between Room and the internet
-- [x] Other features because of your independent research and learning - The app asks for the users location permission which then allows the app to display the users air quality index of their current location 
+- [x] Other features because of your independent research and learning - The app asks for the users location permission which then allows the app to display the users air quality index of their current location
+
+UI/UX Design & The View Layer
+
+Compose UI Structure: Each screen is a Column of Material 3 components. AirQualityScreen shows the location, a large colour-coded AQI Text with a status label, an error Text, and a Button, OutlinedButton and TextButton for Refresh, Cities and Settings. CityListScreen has an OutlinedTextField search, a LazyRow for countries, and a LazyColumn of CityRow Cards showing each city's AQI, with a Retry button if loading fails. 
+
+State Hoisting: All three screens are stateless. They receive HomeUiState, CityListUiState or SettingsUiState and event callbacks (onRefresh, onQueryChange, onGpsToggled) as parameters. State is hoisted to the ViewModel, which holds it in a MutableStateFlow, so it survives rotation.
 
 
 
