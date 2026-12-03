@@ -11,3 +11,20 @@ Core Functionalities:
 
 MUST HAVES:
 
+- [x] Basic Ui
+- [x] Basic Interactivity
+- [x] State Management
+
+SHOULD HAVES:
+
+- [x] Lists in Ui
+- [x] Architecture Components
+- [x] Multi-Screen Navigation
+- [x] Internet Data
+- [x] Error Handling
+
+COULD HAVES:
+
+- [ ] Room Database for Data Persistence
+- [ ] Implement background synchronization using WorkManager for syncing data between Room and the internet
+- [x] Other features because of your independent research and learning
