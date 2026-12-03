@@ -34,17 +34,25 @@ class LocationRepository(context: Context) {
         return suspendCancellableCoroutine { continuation ->
             continuation.invokeOnCancellation { tokenSource.cancel() }
             client.getCurrentLocation(
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                Priority.PRIORITY_HIGH_ACCURACY,
                 tokenSource.token
             )
                 .addOnSuccessListener { location ->
                     if (location != null) {
                         continuation.resume(location)
                     } else {
-                        continuation.resumeWithException(LocationUnavailableException())
+                        // Fall back to the last known position
+                        client.lastLocation
+                            .addOnSuccessListener { last ->
+                                if (last != null) {
+                                    continuation.resume(last)
+                                } else {
+                                    continuation.resumeWithException(LocationUnavailableException())
+                                }
+                            }
+                            .addOnFailureListener { continuation.resumeWithException(it) }
                     }
                 }
-                .addOnFailureListener { continuation.resumeWithException(it) }
         }
     }
 }
