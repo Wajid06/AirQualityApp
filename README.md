@@ -48,6 +48,14 @@ The coroutine takes coordinates from LocationRepository if useGps is on, otherwi
 The ViewModel updates the state with the new aqi, or an errorMessage if it fails.
 The UI collects the StateFlow and recomposes.
 
+Unidirectional Data Flow (Refresh):
+
+The user taps Refresh, and AirQualityScreen calls onRefresh.
+This calls refresh() in the ViewModel, which sets isLoading = true and clears any error.
+It cancels any running request, then launches a coroutine in viewModelScope.
+The coroutine takes coordinates from LocationRepository if useGps is on or from selected City.
+The ViewModel updates the state with the new air quality index or an error message if it fails.
+
 
 
 
