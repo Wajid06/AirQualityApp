@@ -4,7 +4,8 @@ data class CityListUiState(
     val query: String = "",
     val selectedCountry: String? = null,
     val readings: Map<String, Int> = emptyMap(),
-    val failed: Set<String> = emptySet()
+    val failed: Set<String> = emptySet(),
+    val stale: Set<String> = emptySet()
 ) {
     // Country names for the filter chips, taken from the city data
     val countries: List<String>

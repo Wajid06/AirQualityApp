@@ -1,6 +1,8 @@
 package com.example.airquality
 
+import android.app.Application
 import android.util.Log
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -10,7 +12,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class CityListViewModel : ViewModel() {
+class CityListViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = AirQualityRepository.create(application)
 
     private val _uiState = MutableStateFlow(CityListUiState())
     val uiState: StateFlow<CityListUiState> = _uiState.asStateFlow()
@@ -26,17 +30,24 @@ class CityListViewModel : ViewModel() {
     }
 
     // Called when a row appears on screen. Loads its reading if we don't have one.
+    // Called when a row appears on screen. Loads its reading unless we already have a fresh one.
     fun loadReading(city: City) {
-        if (city.name in _uiState.value.readings || city.name in inFlight) return
+        val state = _uiState.value
+        val hasFreshReading = city.name in state.readings && city.name !in state.stale
+        if (hasFreshReading || city.name in inFlight) return
         inFlight.add(city.name)
 
         viewModelScope.launch {
             try {
-                val aqi = AirQualityApi.fetchUsAqi(city.latitude, city.longitude)
+                val result = repository.load(city.name, city.name) {
+                    city.latitude to city.longitude
+                }
+                val isStale = result is LoadResult.Cached
                 _uiState.update {
                     it.copy(
-                        readings = it.readings + (city.name to aqi),
-                        failed = it.failed - city.name
+                        readings = it.readings + (city.name to result.reading.aqi),
+                        failed = it.failed - city.name,
+                        stale = if (isStale) it.stale + city.name else it.stale - city.name
                     )
                 }
             } catch (e: CancellationException) {

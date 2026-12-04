@@ -103,6 +103,7 @@ fun CityListScreen(
                             city = city,
                             aqi = uiState.readings[city.name],
                             failed = city.name in uiState.failed,
+                            stale = city.name in uiState.stale,
                             onClick = { onCityClick(city) },
                             onRetry = { onRetry(city) }
                         )
@@ -118,7 +119,14 @@ fun CityListScreen(
     }
 
 @Composable
-private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit,    onRetry: () -> Unit) {
+private fun CityRow(
+    city: City,
+    aqi: Int?,
+    failed: Boolean,
+    stale: Boolean,
+    onClick: () -> Unit,
+    onRetry: () -> Unit
+) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(
             modifier = Modifier
@@ -133,19 +141,25 @@ private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit,
             }
             if (aqi != null) {
                 val status = statusForAqi(aqi)
-                Text(
-                    text = "$aqi · ${status.label}",
-                    color = status.color,
-                    fontWeight = FontWeight.Bold
-                )
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "$aqi · ${status.label}",
+                        color = status.color,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (stale) {
+                        Text("Saved reading", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             } else if (failed) {
                 TextButton(onClick = onRetry) { Text("Retry") }
             } else {
                 Text("Loading...")
             }
+            }
         }
     }
-}
+
 
 @Preview(showBackground = true)
 @Composable
