@@ -79,6 +79,24 @@ fun AirQualityScreen(
             CircularProgressIndicator()
         }
 
+        uiState.lastUpdated?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Last updated: ${formatLastUpdated(it)}",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        uiState.staleMessage?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center
+            )
+        }
+
         uiState.errorMessage?.let {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
