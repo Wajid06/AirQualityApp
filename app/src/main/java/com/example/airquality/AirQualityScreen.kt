@@ -101,7 +101,7 @@ fun AirQualityScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedButton(onClick = onViewCities) {
-            Text("Compare cities")
+            Text("Cities")
         }
         TextButton(onClick = onOpenSettings) {
             Text("Settings")

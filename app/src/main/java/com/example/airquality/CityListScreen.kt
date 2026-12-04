@@ -138,11 +138,12 @@ private fun CityRow(city: City, aqi: Int?, failed: Boolean, onClick: () -> Unit,
                     color = status.color,
                     fontWeight = FontWeight.Bold
                 )
-                } else if (failed) {
+            } else if (failed) {
                 TextButton(onClick = onRetry) { Text("Retry") }
-                } else {
-                    Text("Loading...")
+            } else {
+                Text("Loading...")
             }
+        }
     }
 }
 
@@ -156,8 +157,8 @@ fun CityListScreenPreview() {
             onCountrySelected = {},
             onCityVisible = {},
             onCityClick = {},
+            onRetry = {},
             onBack = {}
         )
         }
     }
-}
