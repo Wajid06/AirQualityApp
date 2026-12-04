@@ -5,6 +5,8 @@ data class HomeUiState(
     val useGps: Boolean = false,
     val coordinates: Pair<Double, Double>? = null,
     val aqi: Int? = null,
+    val lastUpdated: Long? = null,
+    val staleMessage: String? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )

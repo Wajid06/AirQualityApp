@@ -11,11 +11,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.net.ConnectException
+import java.net.UnknownHostException
+
+private const val GPS_KEY = "gps"
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val settings = SettingsRepository(application)
     private val locationRepository = LocationRepository(application)
+    private val repository = AirQualityRepository.create(application)
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -34,6 +39,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                             useGps = useGps,
                             aqi = null,
                             coordinates = null,
+                            lastUpdated = null,
+                            staleMessage = null,
                             errorMessage = null
                         )
                     }
@@ -54,38 +61,67 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refresh() {
         val state = _uiState.value
+        val key = if (state.useGps) GPS_KEY else state.city.name
+        val name = if (state.useGps) "Your location" else state.city.name
+
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         fetchJob?.cancel()
         fetchJob = viewModelScope.launch {
-            try {
-                val latitude: Double
-                val longitude: Double
-                if (state.useGps) {
-                    val location = locationRepository.getCurrentLocation()
-                    latitude = location.latitude
-                    longitude = location.longitude
-                } else {
-                    latitude = state.city.latitude
-                    longitude = state.city.longitude
+            // Show the saved reading straight away while the fresh one loads
+            if (state.aqi == null) {
+                repository.getCached(key)?.let { cached ->
+                    _uiState.update {
+                        it.copy(
+                            aqi = cached.aqi,
+                            lastUpdated = cached.updatedAt,
+                            coordinates = coordinatesFor(state.useGps, cached)
+                        )
+                    }
                 }
+            }
 
-                val aqi = AirQualityApi.fetchUsAqi(latitude, longitude)
+            try {
+                val result = repository.load(key, name) {
+                    if (state.useGps) {
+                        val location = locationRepository.getCurrentLocation()
+                        location.latitude to location.longitude
+                    } else {
+                        state.city.latitude to state.city.longitude
+                    }
+                }
+                val reading = result.reading
                 _uiState.update {
                     it.copy(
-                        aqi = aqi,
-                        isLoading = false,
-                        coordinates = if (state.useGps) latitude to longitude else null
+                        aqi = reading.aqi,
+                        lastUpdated = reading.updatedAt,
+                        coordinates = coordinatesFor(state.useGps, reading),
+                        staleMessage = (result as? LoadResult.Cached)
+                            ?.let { cached -> staleMessageFor(cached.error) },
+                        isLoading = false
                     )
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // Nothing saved either, so show the error
                 Log.e("AirQuality", "Fetch failed", e)
                 _uiState.update {
                     it.copy(isLoading = false, errorMessage = e.toUserMessage())
                 }
             }
         }
+    }
+
+    private fun coordinatesFor(useGps: Boolean, reading: CachedReading) =
+        if (useGps) reading.latitude to reading.longitude else null
+
+    private fun staleMessageFor(error: Throwable): String = when (error) {
+        is UnknownHostException, is ConnectException ->
+            "You're offline. Showing the last saved reading."
+        is LocationPermissionException, is LocationUnavailableException ->
+            error.toUserMessage() + " Showing the last saved reading."
+        else ->
+            "Couldn't update just now. Showing the last saved reading."
     }
 }
