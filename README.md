@@ -56,7 +56,29 @@ It cancels any running request, then launches a coroutine in viewModelScope.
 The coroutine takes coordinates from LocationRepository if useGps is on or from selected City.
 The ViewModel updates the state with the new air quality index or an error message if it fails.
 
+State flows down and events flow up.
 
+The Model (Data Layer): A repository layer sits between the ViewModels and data sources, so the UI doesn't know where data comes from. LocationRepository supplies device location.
+
+Navigation & Resilience (up to 100 words)
+• Navigation: map out your app's navigation structure. List your primary composable
+destinations.
+• State and Argument Passing: Explain exactly how data will be passed between screens. If
+you are using modern Type-Safe Compose Navigation, detail the data classes or objects
+9
+that will be used for your routes. If using route strings, explain how arguments are
+appended to the route path and retrieved.
+• Error Handling: Identify where asynchronous errors may occur (e.g., network failures,
+database write errors) and how the ViewModel captures these exceptions and updates
+the UI state to inform the user.
+
+Navigation: AppNavigation uses a NavHost with string routes and a start destination of home. The destinations are home, cities and settings. 
+
+State and Argument Passing: No arguments are appended to routes. The three ViewModels are created in AppNavigation, above the NavHost, and their state is collected with collectAsStateWithLifecycle(). Selecting a city calls homeViewModel.selectCity(city) and then returns, so Home shows the new city.
+
+Error Handling: Network and location errors occur in the coroutine launched by refresh(). The ViewModel catches them and sets errorMessage, which the UI shows with a Try again button. City load failures are tracked in failed with a per-city Retry. A denied permission sets permissionDenied.
+
+Security:
 
 
 
