@@ -25,7 +25,7 @@ SHOULD HAVES:
 
 COULD HAVES:
 
-- [ ] Room Database for Data Persistence
+- [x] Room Database for Data Persistence - The app stores the last Air quality index when there is no internet, it will also display when the air quality data was last refreshed so the user knows when the app was last updated
 - [ ] Implement background synchronization using WorkManager for syncing data between Room and the internet
 - [x] Other features because of your independent research and learning - The app asks for the users location permission which then allows the app to display the users air quality index of their current location
 
