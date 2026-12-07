@@ -69,3 +69,7 @@ State and Argument Passing: No arguments are appended to routes. The three ViewM
 
 Error Handling: Network and location errors occur in the coroutine launched by refresh(). The ViewModel catches them and sets errorMessage, which the UI shows with a Try again button. City load failures are tracked in failed with a per-city Retry. A denied permission sets permissionDenied.
 
+
+<img width="1114" height="792" alt="image" src="https://github.com/user-attachments/assets/a00f2ad0-74b5-468a-8280-d20a1fa05fcd" />
+
+
