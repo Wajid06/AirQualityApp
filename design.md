@@ -28,16 +28,7 @@ State Hoisting: All three screens are stateless. They receive HomeUiState, CityL
 
 MVVM Architecture & State Management
 
-The ViewModel: Each ViewModel holds its screen's state as an immutable UI state object inside a private MutableStateFlow. HomeUiState holds the selected city, useGps, coordinates, aqi, isLoading and errorMessage. CityListUiState holds the search query, selectedCountry, countries, filteredCities, readings (AQI per city) and failed cities. SettingsUiState holds useGps and permissionDenied. ViewModels survive configuration changes such as rotation, so the state is not lost when the Activity is recreated.
-
-Unidirectional Data Flow
-
-The user taps Refresh, and AirQualityScreen calls onRefresh.
-This calls refresh() in the ViewModel, which sets isLoading = true and clears any error.
-It cancels any running request, then launches a coroutine in viewModelScope.
-The coroutine takes coordinates from LocationRepository if useGps is on, otherwise from the selected city.
-The ViewModel updates the state with the new aqi, or an errorMessage if it fails.
-The UI collects the StateFlow and recomposes.
+The ViewModel: Each ViewModel holds its screen's state as an immutable UI state object inside a private MutableStateFlow. HomeUiState holds the selected city, useGps, coordinates, aqi, isLoading and errorMessage. ViewModels survive configuration changes such as rotation, so the state is not lost when the Activity is recreated.
 
 Unidirectional Data Flow (Refresh):
 
@@ -46,8 +37,6 @@ This calls refresh() in the ViewModel, which sets isLoading = true and clears an
 It cancels any running request, then launches a coroutine in viewModelScope.
 The coroutine takes coordinates from LocationRepository if useGps is on or from selected City.
 The ViewModel updates the state with the new air quality index or an error message if it fails.
-
-State flows down and events flow up.
 
 The Model (Data Layer): A repository layer sits between the ViewModels and data sources, so the UI doesn't know where data comes from. LocationRepository supplies device location.
 
